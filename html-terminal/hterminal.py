@@ -297,6 +297,19 @@ iframe {
         scheduleTips();
     }
 
+    // 只聚焦 iframe 元素本身不够，键盘事件进不了 xterm 的隐藏 textarea；
+    // 需要把焦点真正给到 iframe 内部的 xterm 输入框，才能继续敲命令。
+    function focusTerminal(frame) {
+        frame.focus();
+        try {
+            const doc = frame.contentDocument;
+            const input = doc && doc.querySelector(".xterm-helper-textarea");
+            if (input) input.focus();
+        } catch (error) {
+            // iframe 尚未加载完成或跨源时忽略，交给 ttyd 自己的自动聚焦
+        }
+    }
+
     function activate(tab) {
         tabs().forEach((item) => {
             const active = item === tab;
@@ -310,7 +323,7 @@ iframe {
         });
         const pane = document.getElementById(panelId);
         const frame = pane && pane.querySelector("iframe");
-        if (frame) frame.focus();
+        if (frame) focusTerminal(frame);
         tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
 
